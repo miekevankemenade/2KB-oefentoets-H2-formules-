@@ -55,6 +55,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0
 .tempo{border:0;background:var(--paars-licht);color:var(--paars);border-radius:18px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
 .leest{background:var(--cyaan-licht);border-radius:6px;box-shadow:0 0 0 4px var(--cyaan-licht)}
 .label-domein{display:inline-block;font-size:12px;font-weight:600;color:var(--paars);background:var(--paars-licht);border-radius:12px;padding:3px 10px;margin-bottom:10px}
+.label-domein.eindterm{background:var(--cyaan-licht, #DDFBFF);color:var(--paars);font-weight:700}
 .opdr-nr{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
 .opdr-nr b{font-size:34px;font-weight:800;color:var(--roze);line-height:1}
 .opdr-nr span{font-size:13pt;font-weight:700;color:var(--paars)}
@@ -709,6 +710,21 @@ function puntenVan(s){ if (!s.opgelost) return 0; if ('toetsGoed' in s) return s
    WEERGAVE
    ========================================================= */
 const app = $('#app');
+/* ---------- eindtermen (syllabus centraal examen 2027, ook concept 2028) en conceptkerndoelen ----------
+   Per opdracht de meest precieze eindterm. De vragen in de oefentoets (id met T ervoor) krijgen de eindterm van de opdracht. */
+const E_PUNT = 'WI/K/6.1 (KB) · punten tekenen in een assenstelsel (ook negatief)', E_COORD = 'WI/K/6.1 (KB) · coördinaten aflezen (ook negatief)',
+  E_KWAD = 'WI/K/6.1 (KB) · negatieve coördinaten: links, rechts, boven, onder', E_FG = 'WI/K/4.6 (KB) · formule en grafiek koppelen',
+  E_FT = 'WI/K/4.6 (KB) · formule en tabel koppelen', E_TAB = 'WI/K/4.2 (KB) · tabellen aflezen', E_TEKEN = 'WI/K/4.3 (KB) · een grafiek tekenen bij een tabel',
+  E_VGL = 'WI/K/4.3 (KB) · grafieken aflezen en vergelijken', E_STEIL = 'WI/K/4.3 (KB) · steilheid en gemiddelde snelheid',
+  E_REKEN = 'WI/K/4.5 (KB) · rekenen met formules', E_TABF = 'WI/K/4.2 (KB) · een tabel maken bij een formule',
+  E_CONTR = 'WI/K/4.6 (KB) · aflezen in de grafiek en controleren met de formule', E_KORT = 'WI/K/4.4 (KB) · formules korter schrijven',
+  E_NEG = 'WI/K/5.4 (KB) · negatieve getallen invullen: keer en min';
+const EINDTERM = {};
+[[E_PUNT, '1ab'], [E_COORD, '1c'], [E_KWAD, '2'], [E_FG, '3a 3b'], [E_TAB, '4a 4b 4c'], [E_TEKEN, '4d 7b2'], [E_VGL, '5a 5b'], [E_STEIL, '5c 5d'],
+ [E_FT, '6a 6b'], [E_REKEN, '7a'], [E_TABF, '7b1'], [E_CONTR, '7c'], [E_KORT, '8aA 8aB 8aC'], [E_NEG, '8dA 8dB 8dC']]
+ .forEach(([e, ids]) => ids.split(' ').forEach(id => { EINDTERM[id] = e; }));
+function eindVan(it){ if (it.eind) return it.eind; return EINDTERM[String(it.id)] || EINDTERM[String(it.id).replace(/^T/, '')] || ''; }
+
 function render(){
   stopLezen();
   if (!S.gestart) return startScherm();
@@ -771,7 +787,7 @@ function toonVraag(it){
   $('#main').innerHTML = `
    <section class="links" id="links"></section>
    <section class="rechts">
-     <span class="label-domein">${esc(it.dom)}</span>
+     <span class="label-domein">${esc(it.dom)}</span>${eindVan(it) ? ` <span class="label-domein eindterm" title="Eindterm uit de syllabus centraal examen">${esc(eindVan(it))}</span>` : ''}
      <div class="opdr-nr"><b>${esc(it.nr)}</b><span>${esc(it.deel)}</span></div>
      ${leesKnoppen()}
      <div class="blok">${zinnen(ctx.intro)}</div>
